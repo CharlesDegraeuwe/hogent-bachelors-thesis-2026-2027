@@ -21,16 +21,18 @@ while issues with documentation remain one of the most common bottlenecks within
 As a result of these issues projects approach documentation the same way as writing code: the content is written in Markdown,
 which is very easy to maintain and store in version management systems like Git or Subversion
 and converted to usable sites by static site generators \autocite{Gentle2017, Biilmann2019}.
+\nl{[Bronnencheck: (1) ``one of the most common bottlenecks'' staat \emph{niet} in \textcite{Aghajani2019}. Herformuleer naar wat er wél staat: documentatie wordt getroffen door ``numerous shortcomings and issues'' \autocite[Abstract]{Aghajani2020}. (2) ``quality \ldots defined by the merit of their documentation'' staat in geen van beide papers. Dichtstbij: ``(good) documentation is an invaluable asset to any software project'' \autocite[Abstract]{Aghajani2020}. (3) Gentle ondersteunt docs-as-code (Markdown, Git, automatische builds); Biilmann ondersteunt statische sites via een CDN zonder webserver (Preface; H2 ``Prebuilding Markup''), niet docs-as-code zelf.]}
 
 Within the Swift-ecosystem is DocC the general baseline to publish documentation using Markdown as the content source.
 DocC stands out in API-documentation and interactive tutorials, but falls short for documentation that is not bound by one repository
 and doesn't support version management well. The output also lacks a lot
-\nl{[Zin afmaken. Uit je notes: DocC is begonnen als documentatietool, maar moest meer kunnen en is uitgegroeid tot een volledige \emph{documentation compiler}. De tooling voor andere platformen dan macOS is niet wat ze moet zijn, en Windows wordt bijna niet ondersteund.]}
+\nl{[Zin afmaken. Uit je notes: DocC is begonnen als documentatietool, maar moest meer kunnen en is uitgegroeid tot een \emph{documentation compiler}; DocC noemt zichzelf letterlijk ``a documentation compiler for Swift frameworks and packages'' \autocite{AppleDocC}. De output is een Vue.js single-page application die in de browser rendert, met syntax highlighting via Highlight.js aan de clientkant. Officieel ondersteund op macOS en Linux; Windows wordt in de README niet vermeld. (Je note ``Windows bijna niet ondersteund'' heb ik niet met een bron kunnen staven, zoek er een of laat het weg.)]}
 
 Kiln is a documentation site generator in Swift, built by Broken Hands \autocite{Kiln2026}. It's the modern alternative for DocC, with type-safe configuration in Swift and a build without YAML or Python toolchain.
-\nl{[Uit je notes: Kiln heeft al features zoals een dynamische light/dark-toggle en zoeken. Omdat Kiln een nieuw framework is (versie 1.0 sinds juni 2026), is de vraag welke features er nog ontbreken ten opzichte van bestaande frameworks en welke workarounds er zijn. Note bij Form: Kiln kan mogelijk ook voor andere soorten websites gebruikt worden dan documentatie.]}
+\nl{[Nagekeken op site, README en GitHub van Kiln: versie 1.0 verscheen op 10 juni 2026. Kiln biedt o.a.\ versiebeheer en lokalisatie, een standaardthema met light/dark-toggle, client-side zoeken zonder externe dienst, Leaf als templating en swift-markdown als Markdown-parser. Kiln draait op macOS en Linux. Omdat Kiln een nieuw framework is, is de vraag welke features er nog ontbreken ten opzichte van bestaande frameworks en welke workarounds er zijn. Note bij Form: Kiln kan mogelijk ook voor andere soorten websites gebruikt worden dan documentatie.]}
 
-But it has its shortcomings: Kiln doesn't support syntax highlighting, diagrams and mathematical notations in LaTeX, although these all are essential for technical documentation \autocite{WoodwardBiagianti2022, WoodwardHerzka2022}.
+But it has its shortcomings: Kiln doesn't support syntax highlighting, diagrams and mathematical notations in LaTeX, although these all are essential for technical documentation.
+\nl{[BELANGRIJK, bronnencheck: Kiln heeft \emph{wel} syntax highlighting. De README zegt ``fenced code blocks (highlighted client-side with highlight.js)''. Mermaid en wiskunde worden nergens ondersteund. Herschrijf dus: highlighting gebeurt nu client-side met Highlight.js (dus JavaScript in de browser), diagrammen en wiskundige notatie worden niet ondersteund. Je onderzoeksvraag blijft overeind: je vergelijkt de huidige client-side aanpak met rendering tijdens de build. Bespreek dit met je copromotor. Voor ``essential'': geen bron zegt dit letterlijk, maak er je eigen argument van en steun het met: wiskunde op GitHub was ``a highly requested feature for over 8 years'' \autocite{WoodwardHerzka2022}; ``missing diagrams'' is een erkend documentatieprobleem \autocite{Aghajani2019}; 35\% van de practitioners vond het belangrijk \autocite[p.~7]{Aghajani2020}.]}
 The most obvious solution for these deficiencies is to integrate libraries like Highlight.js, Mermaid and MathJax. But those all collide with the core concept of Kiln: building without YAML or external toolchain. It's actually the exact opposite: in the browser these libraries weigh down the pages, the content doesn't render without JavaScript and the build process also requires an external toolchain like Node.js or Bun.
 Determining which rendering strategy is the best for a Swift-based generator hasn't been investigated (yet).
 
@@ -64,43 +66,70 @@ Sub-questions about the solution domain:
 
 %---------- Stand van zaken ---------------------------------------------------
 
-\section{Literatuurstudie}%
+\section{State-of-the-art}%
 \label{sec:literatuurstudie}
 
-Hier beschrijf je de \emph{state-of-the-art} rondom je gekozen onderzoeksdomein, d.w.z.\ een inleidende, doorlopende tekst over het onderzoeksdomein van je bachelorproef. Je steunt daarbij heel sterk op de professionele \emph{vakliteratuur}, en niet zozeer op populariserende teksten voor een breed publiek. Wat is de huidige stand van zaken in dit domein, en wat zijn nog eventuele open vragen (die misschien de aanleiding waren tot je onderzoeksvraag!)?
+% Alles in deze sectie is nieuw (geen eigen tekst in Form.md): zelf vertalen.
+% Bronnen zijn nagelezen; paginanummers verwijzen naar de preprint/PDF tenzij anders vermeld.
 
-Je mag de titel van deze sectie ook aanpassen (literatuurstudie, stand van zaken, enz.). Zijn er al gelijkaardige onderzoeken gevoerd? Wat concluderen ze? Wat is het verschil met jouw onderzoek?
+\subsection{Documentation as code}
 
-Verwijs bij elke introductie van een term of bewering over het domein naar de vakliteratuur, bijvoorbeeld~\autocite{Hykes2013}! Denk zeker goed na welke werken je refereert en waarom.
+\nl{\textcite{Aghajani2019} stelden een taxonomie op van 162 soorten documentatieproblemen, op basis van 878 manueel geanalyseerde artefacten uit vier bronnen: mailinglijsten, Stack Overflow, issue trackers en pull requests. Ze delen de problemen in volgens inhoud (wat en hoe), proces en tooling. Onder de inhoudsproblemen staan onder meer ontbrekende diagrammen, en code-voorbeelden waren het documentatietype dat het vaakst foutief was (50\% van de correctheidsproblemen, p.~6). Problemen met opmaak en presentatie kwamen ook voor, maar de auteurs merken op dat die ``not really a barrier'' zijn (p.~7). In een vervolgstudie bevroegen \textcite{Aghajani2020} 146 practitioners: 35\% vond ontbrekende diagrammen een belangrijk probleem, en een respondent stelde dat ``it should be easier to create graphs/diagrams from the text'' (p.~7).}
 
-Draag zorg voor correcte literatuurverwijzingen! Een bronvermelding hoort thuis \emph{binnen} de zin waar je je op die bron baseert, dus niet er buiten! Maak meteen een verwijzing als je gebruik maakt van een bron. Doe dit dus \emph{niet} aan het einde van een lange paragraaf. Baseer nooit teveel aansluitende tekst op eenzelfde bron.
+\nl{De \emph{docs-as-code}-aanpak behandelt documentatie zoals code: tekst in Markdown, beheerd in Git en automatisch gebouwd \autocite{Gentle2017}. \textcite{Cadavid2022} pasten elementen van deze aanpak toe op het beheer van interfacedocumentatie bij ASTRON (radiotelescoop LOFAR), via technical action research: documenten in AsciiDoc, beheerd in Git en gepubliceerd via een CI/CD-pipeline. Zo'n pipeline kan ``text-based specifications (e.g., for diagrams)'' automatisch omzetten naar visuele elementen (§2.1). Ze besluiten dat de aanpak ``promising'' is, al moet de gebruikerservaring beter (§5--6). Statische sitegeneratoren passen bij deze aanpak omdat ze alle markup vooraf bouwen en die rechtstreeks vanaf een CDN aanbieden, zonder webserver \autocite{Biilmann2019}.}
 
-Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle nodige info aanwezig is om de bron terug te vinden (zoals uitvoerig besproken in de lessen Research Methods).
+\subsection{Diagrams and mathematics in documentation}
 
-% Voor literatuurverwijzingen zijn er twee belangrijke commando's:
-% \autocite{KEY} => (Auteur, jaartal) Gebruik dit als de naam van de auteur
-%   geen onderdeel is van de zin.
-% \textcite{KEY} => Auteur (jaartal)  Gebruik dit als de auteursnaam wel een
-%   functie heeft in de zin (bv. ``Uit onderzoek door Doll & Hill (1954) bleek
-%   ...'')
+\nl{\textcite{Jongeling2025} onderzochten informele diagrammen in open-source-repositories (104 \texttt{.drawio}-diagrammen) en bij vijf bedrijven. Ze vonden gelijkenissen in notatie, creatie en onderhoud: diagrammen volgen zelden een gekende notatie en worden zelden bijgewerkt. Ze merken op dat tekstuele voorstellingen ``are often appreciated due to them being manipulated and versioned easier than graphical models''. Tekstgebaseerde diagramtalen zoals Mermaid doen precies dat. GitHub ondersteunt sinds februari 2022 Mermaid-diagrammen in Markdown, die client-side in een aparte iframe met Mermaid.js gerenderd worden \autocite{WoodwardBiagianti2022}, en sinds mei 2022 wiskundige notatie, ``a highly requested feature for over 8 years'', gerenderd met ``the highly popular MathJax library'' \autocite{WoodwardHerzka2022}. \textcite{Cervone2020} beschrijven de huidige stand en toekomst van MathJax. [Zelf lezen: de AMS-PDF was niet automatisch bereikbaar. Vul aan wat ze zeggen over server-side rendering en toegankelijkheid.]}
 
-Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur van de tekst kan verduidelijken.
+\subsection{Rendering strategies and web performance}
+
+\nl{\textcite{Vepsalainen2023} vergeleken statische sitegeneratie (rendering tijdens de build) met server-side rendering aan de edge en incremental static regeneration, op een blog van 100 posts gemeten met Lighthouse. Ze concluderen dat edge computing ``expands the usefulness of SSG by allowing more dynamic use cases'' (§6), en dat het grootste deel van de laadtijd aan de browserkant zit, ``implying that development practices matter'' (§5.2). Rendering in de browser zelf vergeleken ze niet. Voor syntax highlighting tonen \textcite{Palma2022} dat precieze highlighting op basis van een parser ``a computationally expensive strategy'' is (§1): in Java duurde dat gemiddeld 225,7~ms per bestand, tegenover 0,015~ms voor regex-gebaseerde highlighting. Hun neuraal netwerk benadert de nauwkeurigheid van de parser tegen een fractie van de kost. Om laadperformantie te meten worden vaak Google's Core Web Vitals gebruikt, maar \textcite{Wehner2023} vonden in crowdsourcingstudies dat deze metrics ``do not seem to correlate with web QoE at all'', terwijl laadtijd en Speed Index ``superior indicators for web QoE'' blijven. Daarom meet dit onderzoek ook laadtijd en Speed Index, en vertrouwt het niet enkel op de Core Web Vitals.}
+
+\subsection{Research gap}
+
+\nl{De bestaande Swift-tools renderen deze content in de browser: DocC levert een Vue.js-applicatie die code client-side highlight met Highlight.js \autocite{AppleDocC}, en ook Kiln highlight code vandaag client-side met Highlight.js \autocite{Kiln2026}. Geen van beide ondersteunt Mermaid of wiskundige notatie. [Nakijken in deelvraag 2: hoe doen VitePress en Material for MkDocs het? Niet nagekeken.] Er is nog geen onderzoek dat client-side rendering en rendering tijdens de build vergelijkt voor een generator waarvan de build volledig in Swift moet blijven, zonder externe toolchain. Dat is de leemte die deze bachelorproef onderzoekt.}
 
 %---------- Methodologie ------------------------------------------------------
-\section{Methodologie}%
+\section{Methodology}%
 \label{sec:methodologie}
 
-Hier beschrijf je hoe je van plan bent het onderzoek te voeren. Welke onderzoekstechniek ga je toepassen om elk van je onderzoeksvragen te beantwoorden? Gebruik je hiervoor literatuurstudie, interviews met belanghebbenden (bv.~voor requirements-analyse), experimenten, simulaties, vergelijkende studie, risico-analyse, PoC, \ldots?
+% Alles in deze sectie is nieuw, opgebouwd uit je deelvragen en notes: zelf vertalen en nalezen.
 
-Valt je onderwerp onder één van de typische soorten bachelorproeven die besproken zijn in de lessen Research Methods (bv.\ vergelijkende studie of risico-analyse)? Zorg er dan ook voor dat we duidelijk de verschillende stappen terug vinden die we verwachten in dit soort onderzoek!
+\nl{Dit onderzoek is een vergelijkende studie, gecombineerd met een proof of concept (PoC). Het verloopt in vijf fasen. De weken zijn een schatting voor een semester van 12 weken. [Nakijken: aanpassen aan de echte duur van je bachelorproefperiode.]}
 
-Vermijd onderzoekstechnieken die geen objectieve, meetbare resultaten kunnen opleveren. Enquêtes, bijvoorbeeld, zijn voor een bachelorproef informatica meestal \textbf{niet geschikt}. De antwoorden zijn eerder meningen dan feiten en in de praktijk blijkt het ook bijzonder moeilijk om voldoende respondenten te vinden. Studenten die een enquête willen voeren, hebben meestal ook geen goede definitie van de populatie, waardoor ook niet kan aangetoond worden dat eventuele resultaten representatief zijn.
+\paragraph{Fase 1: literatuurstudie en analyse van bestaande generatoren (week 1--2)}
+\nl{Een literatuurstudie diept de state-of-the-art verder uit. Om deelvraag~1 te beantwoorden, wordt de documentatie van een steekproef van Swift-packages en het cursusmateriaal van de casus geanalyseerd: welke soorten code, diagrammen en formules komen voor, en hoe vaak? Voor deelvraag~2 wordt met DocC, Jekyll, VitePress en Material for MkDocs telkens een kleine testsite gebouwd met een codefragment, een Mermaid-diagram en een formule. Per generator wordt genoteerd waar er gerenderd wordt (tijdens de build of in de browser), welke afhankelijkheden nodig zijn en wat er naar de browser gestuurd wordt.\\
+\emph{Deliverable:} inventaris van contenttypes en een vergelijkingstabel van de generatoren.}
 
-Uit dit onderdeel moet duidelijk naar voor komen dat je bachelorproef ook technisch voldoen\-de diepgang zal bevatten. Het zou niet kloppen als een bachelorproef informatica ook door bv.\ een student marketing zou kunnen uitgevoerd worden.
+\paragraph{Fase 2: requirementsanalyse (week 2--3)}
+\nl{Via interviews met de copromotor bij Broken Hands en een analyse van de broncode van Kiln wordt de architectuur in kaart gebracht: Markdown-verwerking met swift-markdown, Leaf-templates, de Swift-only build en de ondersteunde platformen macOS en Linux. Dit beantwoordt deelvraag~3. Daarna worden functionele en niet-functionele vereisten opgelijst en geprioriteerd met MoSCoW (deelvraag~4). De vereisten worden afgetoetst aan wat Kiln vandaag kan, wat een lijst oplevert van ontbrekende features en mogelijke workarounds.\\
+\emph{Deliverable:} gevalideerd requirementsdocument.}
 
-Je beschrijft ook al welke tools (hardware, software, diensten, \ldots) je denkt hiervoor te gebruiken of te ontwikkelen.
+\paragraph{Fase 3: long list van strategieën en ontwerp van het uitbreidingsmechanisme (week 3--4)}
+\nl{Per contenttype worden kandidaat-strategieën verzameld in drie categorieën (deelvraag~5): (a) rendering in de browser met Highlight.js, Mermaid en MathJax, wat de huidige aanpak en de baseline is; (b) rendering tijdens de build door dezelfde bibliotheken uit te voeren in een JavaScript-engine die in Swift is ingebed, zonder Node.js of Bun; (c) native Swift-alternatieven, zoals een eigen highlighter of het omzetten van formules naar MathML. Strategieën die niet aan de vereisten voldoen, bijvoorbeeld omdat ze niet op Linux werken, vallen af. [Nakijken: welke JavaScript-engines zijn in Swift bruikbaar op zowel macOS als Linux? JavaScriptCore is standaard enkel op Apple-platformen beschikbaar.] Tegelijk wordt een uitbreidingsmechanisme ontworpen waarmee elke feature optioneel en configureerbaar is via de typeveilige Swift-configuratie van Kiln (deelvraag~6).\\
+\emph{Deliverable:} short list van strategieën en ontwerp van de extensie-API.}
 
-Probeer ook een tijdschatting te maken. Hoe lang zal je met elke fase van je onderzoek bezig zijn en wat zijn de concrete \emph{deliverables} in elke fase?
+\paragraph{Fase 4: proof of concept (week 4--9)}
+\nl{Het uitbreidingsmechanisme en de geselecteerde strategieën worden in Swift geïmplementeerd als Kiln-extensies. Eén hoofdstuk uit het cursusmateriaal dat alle vereiste contenttypes bevat, wordt naar Kiln geport en dient als referentiesite. Hetzelfde hoofdstuk blijft beschikbaar in het bestaande framework [nakijken: VitePress?] als vergelijkingspunt.\\
+\emph{Deliverable:} werkende Kiln-extensies en de geporte referentiesite, in een publieke Git-repository.}
+
+\paragraph{Fase 5: metingen en evaluatie (week 9--12)}
+\nl{Elke strategie wordt op de referentiesite gemeten met objectieve, reproduceerbare metrics (deelvraag~7):
+\begin{itemize}
+  \item \textbf{Paginagewicht:} totaal aantal overgedragen bytes en het aandeel JavaScript, gemeten met Chrome DevTools.
+  \item \textbf{Laadtijd:} page load time en Speed Index, naast de Core Web Vitals, omdat \textcite{Wehner2023} aantonen dat die eerste twee betere indicatoren zijn voor de ervaren kwaliteit. De metingen gebeuren met Lighthouse onder een vast netwerk- en CPU-profiel, met herhaalde runs per variant, waarbij mediaan en spreiding gerapporteerd worden. [Nakijken: aantal runs vastleggen; \textcite{Wehner2023} gebruikten minstens 30 runs per pagina.]
+  \item \textbf{Buildtijd:} de tijd van een volledige en een incrementele build van de referentiesite, gemeten met \texttt{hyperfine} op macOS en Linux.
+  \item \textbf{Toegankelijkheid:} automatische controle met axe-core en Lighthouse; of de content leesbaar blijft zonder JavaScript; en of formules als MathML beschikbaar zijn voor screenreaders.
+\end{itemize}
+De resultaten worden samengebracht in een gewogen beslissingsmatrix, waarvan de gewichten samen met Broken Hands bepaald worden. Dat levert per contenttype een onderbouwde aanbeveling op.\\
+\emph{Deliverable:} meetdata, analyse en aanbeveling.}
+
+\paragraph{Tools}
+\nl{Swift en Swift Package Manager, Kiln, Xcode, een Linux-container (Docker) om op Linux te testen, Lighthouse, Chrome DevTools, axe-core, \texttt{hyperfine}, en Git en GitHub voor versiebeheer en reproduceerbare metingen.}
+
+\paragraph{Afbakening}
+\nl{Syntax highlighting op basis van de Swift-compiler valt buiten scope, zoals afgesproken met de promotor. Kiln gebruiken als algemene sitegenerator, ter vervanging van Jekyll en met herbruikbare paginacomponenten, wordt enkel bekeken voor zover het geporte hoofdstuk dat nodig heeft. De rest is toekomstig werk. [Uit je notes; bespreken met je promotor.]}
 
 %---------- Verwachte resultaten ----------------------------------------------
 \section{Verwacht resultaat, conclusie}%
