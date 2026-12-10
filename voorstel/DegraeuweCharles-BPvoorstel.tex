@@ -22,10 +22,7 @@
 
 \academicyear{2026-2027}
 
-% Rode tekst = nog zelf vertalen en nalezen
-\newcommand{\nl}[1]{\textcolor{red}{#1}}
-
-\title{\nl{Werktitel (voorstel): Syntax highlighting, diagrammen en wiskundige notatie in Kiln: een vergelijking van renderstrategieën zonder externe toolchain}}
+\title{Syntax highlighting, diagrams and mathematical notation in Kiln: a comparison of rendering strategies without an external toolchain}
 
 % TODO: Studentnaam en emailadres invullen
 \author{Charles Degraeuwe}
@@ -38,7 +35,7 @@
 % \email{yasmine.alaoui@student.hogent.be}
 
 % TODO: Geef de co-promotor op
-\supervisor[Co-promotor]{T. Condon (Synalco, \href{mailto:tim@brokenhands.io}{tim@brokenhands.io})}
+\supervisor[Co-promotor]{T. Condon (Broken Hands,\href{mailto:tim@brokenhands.io}{tim@brokenhands.io})}
 
 % Binnen welke specialisatierichting uit 3TI situeert dit onderzoek zich?
 % Kies uit deze lijst:
@@ -57,7 +54,14 @@
 \begin{document}
 
 \begin{abstract}
-  Hier schrijf je de samenvatting van je voorstel, als een doorlopende tekst van één paragraaf. Let op: dit is geen inleiding, maar een samenvattende tekst van heel je voorstel met inleiding (voorstelling, kaderen thema), probleemstelling en centrale onderzoeksvraag, onderzoeksdoelstelling (wat zie je als het concrete resultaat van je bachelorproef?), voorgestelde methodologie, verwachte resultaten en meerwaarde van dit onderzoek (wat heeft de doelgroep aan het resultaat?).
+  Kiln is a documentation site generator by Broken Hands, written entirely in Swift, with type-safe configuration and a build that requires neither YAML nor an external toolchain.
+  Kiln currently highlights code client-side with Highlight.js and does not support Mermaid diagrams or mathematical notation, although these are essential for technical documentation and course material.
+  The obvious JavaScript libraries make pages heavier, do not work without JavaScript and, when rendering during the build, require an external toolchain such as Node.js.
+  This research investigates which rendering strategy for syntax highlighting, Mermaid diagrams and mathematical notation offers the best balance between load time, page weight, build time and accessibility without an external toolchain, and whether this makes Kiln a full alternative to VitePress.
+  After an analysis of existing generators and a requirements analysis with Broken Hands, three strategies are compared: rendering in the browser, rendering during the build with an embedded JavaScript engine, and native Swift alternatives.
+  They are implemented as configurable Kiln extensions and measured on a course chapter ported from VitePress to Kiln, with 30 runs per variant.
+  We expect rendering during the build to yield lighter, faster and more accessible pages at the cost of a longer build time, with native Swift for highlighting, an embedded engine for Mermaid and MathML for formulas.
+  The result is a measured recommendation per content type and a working foundation that allows Broken Hands to add these features to Kiln without giving up its Swift-only principle.
 \end{abstract}
 
 \tableofcontents
