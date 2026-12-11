@@ -53,37 +53,38 @@ Whether Kiln can match VitePress in functionality and which rendering strategy w
 
 The research is performed and implemented in collaboration with Broken Hands (the company developing Kiln and Vapor).
 The digitization of two courses that contain (besides text content) code, diagrams and formulas will be used as the concrete use case for the study.
-The question is whether Kiln can support the entire use case and in the process becoming a full alternative to an established generator such as VitePress.
-In this proposal, a \emph{full alternative} means that Kiln meets all Must-have requirements of the course material (see Phase 2).
-The target audience is Broken Hands, as the maintainer of Kiln and lecturers/ professors that want to use a Swift-only Markdown renderer for their courses.
+The lecturer provided two mini course pieces that together contain every feature the courses need; these form the given requirement list for this study.
+The question is whether Kiln can support the entire use case and in the process become a full alternative to an established generator such as VitePress.
+In this proposal, a \emph{full alternative} means that Kiln supports every feature in both course pieces.
+The target audience is Broken Hands, as the maintainer of Kiln and lecturers who want to use a Swift-only Markdown renderer for their courses.
 
 The central research question of this thesis is:
 
 \begin{quote}
-  \emph{To what extent can the Swift-only generator Kiln replace VitePress for clearly scoped technical course material when syntax highlighting, Mermaid diagrams and mathematical notation are added with the rendering strategy that best balances load time, page weight, build time and accessibility?}
+  \emph{How does the Swift-only generator Kiln compare to VitePress on a given list of requirements for technical course material and how can its shortcomings, such as syntax highlighting, Mermaid diagrams and mathematical notation, be solved with the rendering strategy that best balances load time, page weight, build time and accessibility?}
 \end{quote}
 
-Sub-questions about the problem domain:
+Sub-questions about the comparison (problem domain):
 \begin{enumerate}
-  \item What features and types of technical content (code blocks, diagrams and formulas) does the course material require and which of these does Kiln not support out of the box compared to VitePress?
-  \item How do similar generators such as DocC, Jekyll, VitePress and Material for MkDocs support this content and which rendering strategy do they use?
-  \item Which limitations does the architecture of Kiln (Markdown processing, Leaf templates, the Swift-only build and the supported platforms) inflict on adding these features?
-  \item Which functional and non-functional requirements must the solution meet according to Broken Hands?
+  \item Which features and types of technical content (code blocks, diagrams and formulas) does the requirement list contain?
+  \item Which of these requirements does VitePress meet and with which rendering strategy and dependencies?
+  \item Which of these requirements does Kiln not meet out of the box and which workarounds exist?
+  \item Which limitations does the architecture of Kiln (Markdown processing, Leaf templates, the Swift-only build and the supported platforms) impose on solving these shortcomings?
 \end{enumerate}
 
 Sub-questions about the solution domain:
 \begin{enumerate}\setcounter{enumi}{4}
-  \item What rendering strategies are possible within Kiln: rendering in the browser, rendering during the build with an embedded JavaScript engine or other native Swift alternatives?
+  \item Which rendering strategies are possible for each shortcoming: rendering in the browser, rendering during the build with an embedded JavaScript engine, or a native Swift alternative?
   \item How can an extension mechanism be designed so that these features are optional and configurable through Kiln's type-safe Swift configuration?
-  \item How do the implemented strategies score on load time, page weight, build time and accessibility on a reference site?
-  \item How does the test project in Kiln compare to the same project in VitePress on feature parity and the metrics of sub-question~7?
+  \item How do the implemented strategies score on load time, page weight, build time and accessibility?
+  \item Once its shortcomings are solved, how does Kiln compare to VitePress on both course pieces in feature parity and the metrics of sub-question~7?
 \end{enumerate}
 
 The research has three concrete deliverables:
-(1) a list of requirements, drawn up and validated with Broken Hands;
-(2) a proof of concept that adds the missing features to Kiln as configurable extensions, with as little client-side JavaScript as possible;
-and (3) a minimal test project containing all required features, built in both Kiln and VitePress and compared.
-The thesis succeeds when the test project shows whether Kiln is a full blown alternative to VitePress for this use case and if it delivers a verified recommendation/alternative per content type.
+(1) a comparison of Kiln and VitePress against the requirement list, with Kiln's shortcomings and possible workarounds;
+(2) a proof of concept that solves these shortcomings with configurable Kiln extensions, with as little client-side JavaScript as possible;
+and (3) both course pieces built in VitePress and in the extended Kiln, measured and compared.
+The thesis succeeds when every requirement in both course pieces is either met by Kiln or has a tested solution, with a recommendation per shortcoming.
 Syntax highlighting based on the Swift compiler is out of scope, as agreed with the promotor and using Kiln as a general-purpose site generator, with reusable page components that could replace Jekyll, is an optional extension if time permits.
 Section~\ref{sec:literatuurstudie} reviews related work, Section~\ref{sec:methodologie} describes the method and Section~\ref{sec:verwachte_resultaten} the expected results.
 
@@ -93,98 +94,96 @@ Section~\ref{sec:literatuurstudie} reviews related work, Section~\ref{sec:method
 
 \subsection{Documentation as code}
 
-\textcite{Aghajani2019} built a taxonomy of 162 types of documentation issues, based on 878 manually analysed artefacts from mailing lists, Stack Overflow, issue trackers and pull requests.
-They group the issues into four categories: what information the documentation contains, how it is presented, the documentation process and tooling.
-The content issues include missing diagrams, and code examples were the documentation type most often incorrect (50\% of the correctness issues, p.~1204).
-Formatting and presentation issues also occurred, but hardly prevented the use of documentation (p.~1205).
-In a follow-up study, \textcite{Aghajani2020} surveyed 146 practitioners: 35\% considered missing diagrams an important issue (p.~595), and one respondent stated that ``it should be easier to create graphs/diagrams from the text'' (p.~596).
+\textcite{Aghajani2019} analysed 878 posts from mailing lists, Stack Overflow, issue trackers and pull requests and listed 162 types of documentation problems.
+Missing diagrams are one of them and code examples were the part of documentation that was most often wrong (p.~1204).
+Problems with layout and formatting were common too, but rarely stopped people from using the documentation (p.~1205).
+In a follow-up survey, \textcite{Aghajani2020} found that 35\% of 146 practitioners saw missing diagrams as an important problem (p.~595); one of them wrote that ``it should be easier to create graphs/diagrams from the text'' (p.~596).
 
-The \emph{docs-as-code} approach treats documentation like code: text in Markdown, managed in Git and built automatically \autocite{Gentle2017}.
-\textcite{Cadavid2022} applied elements of this approach to the management of interface documentation at ASTRON (the LOFAR radio telescope) through technical action research: documents were written in AsciiDoc, managed in Git and published through a CI/CD pipeline.
-Such a pipeline can automatically turn text-based diagram specifications into visual elements.
+Docs-as-code means treating documentation like code: written in Markdown, stored in Git and built automatically \autocite{Gentle2017}.
+\textcite{Cadavid2022} tried this approach at ASTRON, the organisation behind the LOFAR radio telescope.
+They wrote documents in AsciiDoc, stored them in Git and published them with a CI/CD pipeline, which can also turn text-based diagrams into images.
 
 \subsection{Diagrams and mathematics in documentation}
 
-\textcite{Jongeling2025} studied 104 informal \texttt{.drawio} diagrams from 41 open-source repositories and interviewed teams at five companies.
-They note that textual model representations are often preferred, because they are easier to edit and version than graphical models.
-Text-based diagram languages such as Mermaid offer exactly that.
-Since February 2022, GitHub supports Mermaid diagrams in Markdown, rendered client-side with Mermaid.js in a separate iframe \autocite{WoodwardBiagianti2022}.
-Since May 2022, it also supports mathematical notation, rendered with MathJax \autocite{WoodwardHerzka2022}.
+\textcite{Jongeling2025} looked at 104 diagrams from 41 open-source projects and talked to teams at five companies.
+They point out that diagrams written as text are often preferred, because they are easier to edit and to keep in version control.
+Mermaid is such a text-based diagram language.
+GitHub has supported Mermaid in Markdown since February 2022, rendered in the browser with Mermaid.js \autocite{WoodwardBiagianti2022} and mathematical notation since May 2022, rendered with MathJax \autocite{WoodwardHerzka2022}.
 
 \subsection{Rendering strategies and web performance}
 
-\textcite{Vepsalainen2023} compared static site generation (rendering during the build) with server-side rendering at the edge and incremental static regeneration, on a blog of 100 posts measured with Lighthouse.
-They conclude that edge computing broadens the use cases of SSG, and that most of the load time is spent in the browser, so development practices matter.
-They did not compare rendering in the browser itself.
-For syntax highlighting, \textcite{Palma2022} show that precise highlighting based on the language's grammar is often computationally expensive: for Java it took 225.7~ms per file on average, compared to 0.015~ms for regex-based highlighting.
-Load performance is often measured with Google's Core Web Vitals, but \textcite{Wehner2023} found in crowdsourcing studies that these metrics do not correlate with the perceived quality of experience, while page load time and Speed Index remain better indicators.
-This research therefore also measures load time and Speed Index, instead of relying on the Core Web Vitals alone.
+\textcite{Vepsalainen2023} built the same blog of 100 posts in three ways (static site generation, server-side rendering at the edge and incremental static regeneration) and measured them with Lighthouse.
+Most of the load time turned out to be spent in the browser, so the way a site is built matters.
+They did not test rendering in the browser itself.
+For syntax highlighting, \textcite{Palma2022} show that highlighting based on a full parser is slow: for Java it took 225.7~ms per file on average, against 0.015~ms for highlighting with regular expressions.
+Load performance is often measured with Google's Core Web Vitals, but \textcite{Wehner2023} found that these metrics did not match how users experienced a page, while page load time and Speed Index did.
+That is why this research measures those two as well.
 
 \subsection{Research gap}
 
-The existing Swift tools render this content in the browser: DocC ships a Vue.js application that highlights code client-side with Highlight.js \autocite{AppleDocCRender}, and Kiln currently highlights code client-side with Highlight.js as well \autocite{Kiln2026}.
-Neither documents support for Mermaid or mathematical notation.
-VitePress, the reference in this research, does offer highlighting and opt-in mathematical notation, but depends on Node.js \autocite{VitePress}.
-No research yet examines whether a generator whose build remains entirely in Swift, without an external toolchain, can offer the same features as a Node.js-based generator such as VitePress, nor which rendering strategy suits such a generator best.
-That is the gap this thesis addresses.
+DocC and Kiln both highlight code in the browser with Highlight.js \autocite{AppleDocCRender, Kiln2026} and neither mentions support for Mermaid or mathematical notation.
+VitePress offers highlighting and optional math support, but needs Node.js \autocite{VitePress}.
+No study has yet looked at whether a generator that is built entirely in Swift can offer the same features as VitePress or which rendering strategy fits such a generator best.
+This thesis looks into that.
 
 %---------- Methodologie ------------------------------------------------------
 \section{Methodology}%
 \label{sec:methodologie}
 
-This research is a comparative study combined with a proof of concept (PoC): Kiln is compared with VitePress on a minimal test project, and the features Kiln lacks are added with different rendering strategies that are compared with each other.
-It runs in five phases over the 12-week thesis period.
+This research has two parts.
+First, Kiln is compared with VitePress using the given requirement list.
+Then the shortcomings of Kiln are solved with different rendering strategies, which are compared with each other.
+The work is split into five phases over the 12-week thesis period.
 
-\paragraph{Phase 1: literature study and analysis of existing generators (weeks 1--2)}
-A literature study deepens the state of the art.
-To answer sub-question~1, the course material is analysed: which features are needed, which kinds of code, diagrams and formulas occur and how often, and which of these Kiln and VitePress support out of the box?
-For sub-question~2, a small test site containing a code fragment, a Mermaid diagram and a formula is built with DocC, Jekyll, VitePress and Material for MkDocs.
-For each generator, the analysis records where rendering happens (during the build or in the browser), which dependencies are needed and what is sent to the browser.\\
-\emph{Deliverable:} a feature gap analysis of Kiln versus VitePress, an inventory of content types and a comparison table of the generators.
+\paragraph{Phase 1: requirement list and literature (weeks 1--2)}
+Next to further literature study, the two course pieces of the lecturer are turned into a clear list of requirements: which features are needed and which kinds of code, diagrams and formulas they contain (sub-question~1).
+The lecturer checks the list.\\
+\emph{Deliverable:} the requirement list.
 
-\paragraph{Phase 2: requirements analysis (weeks 2--3)}
-Interviews with the co-promotor at Broken Hands and an analysis of Kiln's source code map out its architecture: Markdown processing with swift-markdown, Leaf templates, the Swift-only build and the supported platforms macOS and Linux.
-This answers sub-question~3.
-Next, functional and non-functional requirements are listed and prioritised with MoSCoW (sub-question~4).
-The requirements are checked against what Kiln can do today and what VitePress offers, which results in a list of missing features and possible workarounds.\\
-\emph{Deliverable:} a validated requirements document.
+\paragraph{Phase 2: comparing Kiln and VitePress (weeks 2--4)}
+Both course pieces are built in VitePress and in Kiln as it is today.
+For every requirement, the comparison notes whether it works out of the box, with a workaround, or not at all.
+For VitePress, it also notes how each feature is rendered and which dependencies it needs (sub-questions~2 and~3).
+Talks with the co-promotor at Broken Hands and a look at Kiln's source code then show what Kiln's architecture allows when fixing the shortcomings (sub-question~4).\\
+\emph{Deliverable:} a comparison table and a list of Kiln's shortcomings.
 
-\paragraph{Phase 3: long list of strategies and design of the extension mechanism (weeks 3--4)}
-For each content type, candidate strategies are collected in three categories (sub-question~5):
-(a) rendering in the browser with Highlight.js, Mermaid and MathJax, which is the current approach and the baseline;
-(b) rendering during the build by running the same libraries in a JavaScript engine embedded in Swift, without Node.js or Bun;
-(c) native Swift alternatives, such as a custom highlighter or converting formulas to MathML.
-Strategies that do not meet the requirements are discarded; for category~(b) this is a real risk, as JavaScriptCore is only available by default on Apple platforms, not on Linux.
-At the same time, an extension mechanism is designed that makes each feature optional and configurable through Kiln's type-safe Swift configuration (sub-question~6).\\
-\emph{Deliverable:} a short list of strategies and the design of the extension API.
+\paragraph{Phase 3: choosing strategies and designing the extensions (weeks 4--5)}
+For every shortcoming, possible solutions are collected in three groups (sub-question~5):
+(a) rendering in the browser with Highlight.js, Mermaid and MathJax, as Kiln does now (the baseline);
+(b) rendering during the build by running the same libraries in a JavaScript engine inside Swift, without Node.js;
+(c) a native Swift solution, for example a custom highlighter or turning formulas into MathML.
+Options that do not meet the requirements are dropped.
+For group~(b) this is a real risk, because JavaScriptCore is only available by default on Apple platforms, not on Linux.
+At the same time, an extension system is designed so that each feature can be turned on and configured in Kiln's Swift configuration (sub-question~6).\\
+\emph{Deliverable:} the chosen strategies and a design of the extension API.
 
-\paragraph{Phase 4: proof of concept (weeks 4--9)}
-The extension mechanism and the selected strategies are implemented in Swift as Kiln extensions.
-A minimal test project that contains all required features of the course material is built in Kiln and serves as the reference site.
-The same project is built in VitePress as a point of comparison.\\
-\emph{Deliverable:} working Kiln extensions and the test project in both generators, in a public Git repository.
+\paragraph{Phase 4: proof of concept (weeks 5--9)}
+The extensions and chosen strategies are built in Swift.
+Both course pieces are then rebuilt in the extended Kiln and used as the test site, with the VitePress version from Phase~2 for comparison.\\
+\emph{Deliverable:} working Kiln extensions and both course pieces in both generators, in a public Git repository.
 
-\paragraph{Phase 5: measurements and evaluation (weeks 9--12)}
-Each strategy, and the VitePress version, is measured on the reference site with objective, reproducible metrics (sub-questions~7 and~8):
+\paragraph{Phase 5: measuring and comparing (weeks 9--12)}
+Every strategy and the VitePress version are measured on the test site (sub-questions~7 and~8):
 \begin{itemize}
-  \item \textbf{Feature parity:} for each requirement, whether Kiln and VitePress support it out of the box, through an extension, or not at all.
-  \item \textbf{Page weight:} total transferred bytes and the share of JavaScript, measured with Chrome DevTools.
-  \item \textbf{Load time:} page load time and Speed Index, alongside the Core Web Vitals, measured with Lighthouse under a fixed network and CPU profile, with at least 30 runs per variant \autocite{Wehner2023}, reporting the median and spread.
-  \item \textbf{Build time:} the duration of a full and an incremental build of the reference site, measured with \texttt{hyperfine} on macOS and Linux.
-  \item \textbf{Accessibility:} automated checks with axe-core and Lighthouse; whether the content remains readable without JavaScript; and whether formulas are available as MathML for screen readers.
+  \item \textbf{Feature parity:} per requirement, whether it works out of the box, through an extension or not at all.
+  \item \textbf{Page weight:} the total size downloaded and how much of it is JavaScript, measured with Chrome DevTools.
+  \item \textbf{Load time:} page load time and Speed Index, next to the Core Web Vitals, measured with Lighthouse with a fixed network and CPU setting. Each variant runs at least 30 times, as in \textcite{Wehner2023} and the median and spread are reported.
+  \item \textbf{Build time:} how long a full and an incremental build take, measured with \texttt{hyperfine} on macOS and Linux.
+  \item \textbf{Accessibility:} automatic checks with axe-core and Lighthouse, whether the content is still readable without JavaScript and whether formulas are available as MathML for screen readers.
 \end{itemize}
-The results are combined in a weighted decision matrix, with weights determined together with Broken Hands.
-This yields a substantiated recommendation per content type and an answer to whether Kiln is a full alternative to VitePress for the course material.\\
+The results go into a weighted decision matrix, with weights set together with Broken Hands.
+This gives a recommendation per shortcoming and an answer to whether the extended Kiln can replace VitePress for the course material.\\
 \emph{Deliverable:} measurement data, analysis and recommendation.
 
 \paragraph{Tools}
-Swift and Swift Package Manager, Kiln, Xcode, a Linux container (Docker) for testing on Linux, Lighthouse, Chrome DevTools, axe-core, \texttt{hyperfine}, and Git and GitHub for version control and reproducible measurements.
+Swift and Swift Package Manager, Kiln, Xcode, a Linux container (Docker) for testing on Linux, Lighthouse, Chrome DevTools, axe-core, \texttt{hyperfine} and Git and GitHub for version control and reproducible measurements.
 
 %---------- Verwachte resultaten ----------------------------------------------
 \section{Expected results and conclusion}%
 \label{sec:verwachte_resultaten}
 
-The hypothesis is that Kiln, extended with these three features, can be a full alternative to VitePress for the course material, with lighter pages, because VitePress turns every page into a Vue single-page application.
+The comparison is expected to show that Kiln already meets the basic requirements, such as navigation and search, but not diagrams, formulas and build-time highlighting.
+The hypothesis is that Kiln, extended with these features, can be a full alternative to VitePress for the course material, with lighter pages, because VitePress turns every page into a Vue single-page application.
 Among the rendering strategies, rendering during the build is expected to produce the lightest pages and the shortest load times, because no rendering library has to be sent to the browser.
 The content is then also visible without JavaScript, which benefits accessibility.
 The price is a longer build time.

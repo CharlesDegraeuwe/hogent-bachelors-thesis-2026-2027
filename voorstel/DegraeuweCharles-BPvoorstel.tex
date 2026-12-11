@@ -56,8 +56,8 @@
 \begin{abstract}
   Kiln is a documentation site generator by Broken Hands, written entirely in Swift, with a build that requires no external toolchain.
   It is unclear whether Kiln can replace an established generator such as VitePress for technical course material: it lacks diagrams and mathematical notation and only highlights code in the browser, while the standard JavaScript libraries either weigh down pages or require a separate JavaScript runtime.
-  This research first compares Kiln with VitePress on a given requirement list, two mini course pieces that contain every feature the lecturer needs, and then solves Kiln's shortcomings with the rendering strategy that best balances load time, page weight, build time and accessibility.
-  Both course pieces are built in VitePress and in Kiln to map the shortcomings, after which three strategies are implemented as configurable Kiln extensions and compared: rendering in the browser, rendering during the build with a JavaScript engine embedded in Kiln, and native Swift alternatives.
+  This research first compares Kiln with VitePress on a given requirement list, two mini course pieces that contain every feature the lecturer needs and then solves Kiln's shortcomings with the rendering strategy that best balances load time, page weight, build time and accessibility.
+  Both course pieces are built in VitePress and in Kiln to map the shortcomings, after which three strategies are implemented as configurable Kiln extensions and compared: rendering in the browser, rendering during the build with a JavaScript engine embedded in Kiln and native Swift alternatives.
   Rendering during the build is expected to yield lighter, faster and more accessible pages at the cost of build time.
   The result tells Broken Hands whether the extended Kiln can replace VitePress for this use case, with a measured recommendation per shortcoming.
 \end{abstract}
