@@ -28,7 +28,7 @@ Its output is a Vue.js single-page application that renders in the browser with 
 
 On the other hand we have Kiln, which is a documentation site generator written in Swift by Broken Hands \autocite{Kiln2026}.
 It was built as an alternative/replacement for the MkDocs-based documentation sites, such as Vapor's.
-The site is described in a type-safe Swift configuration and the build requires nor a YAML or a Python toolchain.
+The site is described in a type-safe Swift configuration and the build requires neither a YAML nor a Python toolchain.
 Version 1.0 was released in June 2026 and offers, among other features, versioning, localisation, client-side search, Leaf templates and swift-markdown as its Markdown parser (on macOS and Linux) \autocite{Kiln2026}.
 Because Kiln is a state-of-the-art framework, it is still unclear which features it lacks compared to older and more established generators and which workarounds exist.
 Defining this gap and suggestion solutions is the core target of the proposed research.
@@ -40,13 +40,13 @@ Of course it requires Node.js and its pages are served as static HTML that a Jav
 Comparing Kiln to VitePress, a couple of features stand out that are essential for technical documentation which Kiln lacks or only offers client-side:
 \begin{enumerate}
   \item Kiln highlights fenced code blocks client-side with Highlight.js \autocite{Kiln2026}, so the browser has to download and run JavaScript before code is readable.
-  \item Mermaid diagrams and mathematical notation are not supported as of December 10 at all \autocite{Kiln2026}.
+  \item Mermaid diagrams and mathematical notation are not supported as of 11 December 2026 at all \autocite{Kiln2026}.
 \end{enumerate}
 
 There is clear demand for these features: ``missing diagrams'' is a recurring documentation issue \autocite[p.~1203]{Aghajani2019}, 35\% of surveyed devs considered it really important \autocite[p.~595]{Aghajani2020}
 and math support on GitHub had been ``a highly requested feature for over 8 years'' before it was added \autocite{WoodwardHerzka2022}.
 
-The solution for these missing features seam simple: this can be fixed by simply integrating Highlight.js, Mermaid and MathJax.
+The solution for these missing features seam simple: this can be fixed by just integrating Highlight.js, Mermaid and MathJax.
 But that solution conflicts with the core idea behind Kiln: in the browser these libraries add weight to every page and the content does not render without JavaScript,
 while rendering them during the build would require an external toolchain such as Node.js or Bun.
 Whether Kiln can match VitePress in functionality and which rendering strategy works best for the missing features to keep Kiln Swift-only has not been investigated yet.
@@ -74,7 +74,7 @@ Sub-questions about the comparison (problem domain):
 
 Sub-questions about the solution domain:
 \begin{enumerate}\setcounter{enumi}{4}
-  \item Which rendering strategies are possible for each shortcoming: rendering in the browser, rendering during the build with an embedded JavaScript engine, or a native Swift alternative?
+  \item Which rendering strategies are possible for each shortcoming: rendering in the browser, rendering during the build with an embedded JavaScript engine or a native Swift alternative?
   \item How can an extension mechanism be designed so that these features are optional and configurable through Kiln's type-safe Swift configuration?
   \item How do the implemented strategies score on load time, page weight, build time and accessibility?
   \item Once its shortcomings are solved, how does Kiln compare to VitePress on both course pieces in feature parity and the metrics of sub-question~7?
@@ -109,7 +109,7 @@ They wrote documents in AsciiDoc, stored them in Git and published them with a C
 \subsection{Diagrams and mathematics in documentation}
 
 \textcite{Jongeling2025} looked at 104 diagrams from 41 open-source projects and talked to teams at five companies.
-They point out that diagrams written as text are often preferred, because they are easier to edit and also to keep in version control.
+They point out that diagrams written as text are often preferred, because they are way easier to edit and to keep in version control.
 Mermaid is such a text-based diagram language.
 GitHub has supported Mermaid in Markdown since February 2022, rendered in the browser with Mermaid.js \autocite{WoodwardBiagianti2022} and mathematical notation since May 2022, rendered with MathJax \autocite{WoodwardHerzka2022}.
 
@@ -140,42 +140,42 @@ The work will be split into five phases over the 12-week thesis period.
 
 \paragraph{Phase 1: requirement list and literature (weeks 1--2)}
 Next to further literature study, the two course pieces of the lecturer will be turned into a clear list of requirements: which features are needed and which kinds of code, diagrams and formulas they contain (sub-question~1).
-The lecturer will checks this list.\\
+The lecturer will check this list.\\
 \emph{Deliverable:} the requirement list.
 
 \paragraph{Phase 2: comparing Kiln and VitePress (weeks 2--4)}
-Both course pieces are built in VitePress and will be ported to Kiln as it is today.
-For every requirement, the comparison notes whether it works out of the box, with a workaround, or not at all.
+Both course pieces will be built in VitePress and ported to Kiln as it is today.
+For every requirement, the comparison notes whether it works out of the box, with a workaround or not at all.
 For VitePress, it also notes how each feature is rendered and which dependencies it needs (sub-questions~2 and~3).
-Talks with the co-promotor at Broken Hands and a look at Kiln's source code then show what Kiln's architecture allows when fixing the shortcomings (sub-question~4).\\
+Talks with the co-promotor at Broken Hands and a look at Kiln's source code will then show what Kiln's architecture allows when fixing the shortcomings (sub-question~4).\\
 \emph{Deliverable:} a comparison table and a list of Kiln's shortcomings.
 
 \paragraph{Phase 3: choosing strategies and designing the extended parts (weeks 4--5)}
-For every shortcoming, possible solutions will be collected in three groups (sub-question~5):
+For every shortcoming, possible solutions will be placed in one of three groups:
 (a) rendering in the browser with Highlight.js, Mermaid and MathJax, as Kiln does now (the baseline);
 (b) rendering during the build by running the same libraries in a JavaScript engine inside Swift, without Node.js;
 (c) a native Swift solution, for example a custom highlighter or turning formulas into MathML.
-Options that do not meet the requirements are dropped.
-For group~(b) this is a real risk, because JavaScriptCore is only available by default on Apple platforms, not on Linux.
-At the same time, an extension system is designed so that each feature can be turned on and configured in Kiln's Swift configuration (sub-question~6).\\
+Options that do not meet the requirements will be dropped.
+For group~(b) this will be a real risk, because JavaScriptCore is only available by default on Apple platforms, not on Linux.
+At the same time, an extension system will be designed so that each feature can be turned on and configured in Kiln's Swift configuration (sub-question~6).\\
 \emph{Deliverable:} the chosen strategies and a design of the extension API.
 
 \paragraph{Phase 4: proof of concept (weeks 5--9)}
-The extensions and chosen strategies are built in Swift.
-Both course pieces are then rebuilt in the extended Kiln and used as the test site, with the VitePress version from Phase~2 for comparison.\\
+The extensions and chosen strategies will be built in Swift.
+Both course pieces will then be rebuilt in the extended Kiln and used as the test site, with the VitePress version from Phase~2 for comparison.\\
 \emph{Deliverable:} working Kiln extensions and both course pieces in both generators, in a public Git repository.
 
 \paragraph{Phase 5: measuring and comparing (weeks 9--12)}
-Every strategy and the VitePress version are measured on the test site (sub-questions~7 and~8):
+Every strategy and the VitePress version will be measured on the test site (sub-questions~7 and~8):
 \begin{itemize}
   \item \textbf{Feature parity:} per requirement, whether it works out of the box, through an extension or not at all.
   \item \textbf{Page weight:} the total size downloaded and how much of it is JavaScript, measured with Chrome DevTools.
-  \item \textbf{Load time:} page load time and Speed Index, next to the Core Web Vitals, measured with Lighthouse with a fixed network and CPU setting. Each variant runs at least 30 times, as in \textcite{Wehner2023} and the median and spread are reported.
+  \item \textbf{Load time:} page load time and Speed Index, next to the Core Web Vitals, measured with Lighthouse with a fixed network and CPU setting. Each variant will run at least 30 times, as in \textcite{Wehner2023}, and the median and spread will be reported.
   \item \textbf{Build time:} how long a full and an incremental build take, measured with \texttt{hyperfine} on macOS and Linux.
   \item \textbf{Accessibility:} automatic checks with axe-core and Lighthouse, whether the content is still readable without JavaScript and whether formulas are available as MathML for screen readers.
 \end{itemize}
-The results go into a weighted decision matrix, with weights set together with Broken Hands.
-This gives a recommendation per shortcoming and an answer to whether the extended Kiln can replace VitePress for the course material.\\
+The results will go into a weighted decision matrix, with weights set together with Broken Hands.
+This will give a recommendation per shortcoming and an answer to whether the extended Kiln can replace VitePress for the course material.\\
 \emph{Deliverable:} measurement data, analysis and recommendation.
 
 \paragraph{Tools}
@@ -186,10 +186,10 @@ Swift and Swift Package Manager, Kiln, Xcode, a Linux container (Docker) for tes
 \label{sec:verwachte_resultaten}
 
 The comparison is expected to show that Kiln already meets the basic requirements, such as navigation and search, but not diagrams, formulas and build-time highlighting.
-My hypothesis is that Kiln, extended with all these features, can be a full alternative to VitePress for the course material, with lighter pages, because VitePress turns every page into a Vue single-page application.
+My hypothesis is that Kiln, extended with all these features, can be a full alternative to VitePress for the course material, with way lighter pages.
 Among the rendering strategies, rendering during the build is expected to produce the lightest pages and the shortest load times (because no rendering library has to be sent to the browser).
-The content is then also visible without JavaScript, which also benefits accessibility.
-But this comes with a price: namely a longer build time.
+The content is then also visible without JavaScript (which also benefits accessibility).
+The trade-off: a longer build time.
 Table~\ref{tab:hypothesen} summarises the hypotheses per strategy.
 
 \begin{table}[h]
@@ -217,7 +217,8 @@ The expected outcome per content type:
   \item \textbf{Mathematical notation:} converting formulas to MathML during the build is expected to work well, because MathML is rendered natively by all major browsers since January 2023 \autocite{MDNMathML} and can be read aloud by screen readers.
 \end{itemize}
 
-The results will be shown in grouped bar charts: one per metric (page weight in kB, load time and Speed Index in ms, build time in sec, accessibility score 0 to 100), with the strategies per content type and VitePress on the x-axis and the median with its spread on the y-axis.
+The results will be shown in grouped bar charts: one per metric (page weight in kB, load time and Speed Index in ms, build time in sec, accessibility scores 0 to 100),
+with the strategies per content type and VitePress on the x-axis and the median with its spread on the y-axis.
 
 \textbf{Added value.} The test project shows whether Kiln is a full alternative to VitePress for technical course material.
 Broken Hands also receives a substantiated, measured recommendation and a working foundation for adding these features to Kiln without giving up the principle of a Swift-only build without external toolchain.
